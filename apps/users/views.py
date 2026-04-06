@@ -1,7 +1,7 @@
 from django.contrib.auth import authenticate
 from rest_framework import status
 from rest_framework.generics import GenericAPIView, RetrieveUpdateAPIView
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -14,6 +14,7 @@ class RegisterView(APIView):
     """POST /api/v1/users/register/ — Register a new user."""
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
+        permission_classes = [AllowAny]
         if serializer.is_valid():
             user = serializer.save()
             refresh = RefreshToken.for_user(user)
@@ -26,6 +27,7 @@ class RegisterView(APIView):
 
 class LoginView(APIView):
     """POST /api/v1/users/login/ — Authenticate user and return JWT tokens."""
+    permission_classes = [AllowAny]
     def post(self, request):
         email = request.data.get('email')
         password = request.data.get('password')
